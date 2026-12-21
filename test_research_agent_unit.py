@@ -4,15 +4,15 @@ from unittest.mock import patch
 import agents.research_agent as research_module
 
 
-@patch("agents.research_agent.research_chain.invoke")
-@patch("agents.research_agent.search_tool.invoke")
+@patch("agents.research_agent.research_chain")
+@patch("agents.research_agent.search_tool")
 def test_research_agent_success(mock_search, mock_chain):
 
-    mock_search.return_value = [
+    mock_search.invoke.return_value = [
         {"title": "Agentic AI developments"}
     ]
 
-    mock_chain.return_value = (
+    mock_chain.invoke.return_value = (
         "Agentic AI research report"
     )
 
@@ -20,20 +20,20 @@ def test_research_agent_success(mock_search, mock_chain):
         "Latest developments in Agentic AI"
     )
 
-    mock_search.assert_called_once_with({
+    mock_search.invoke.assert_called_once_with({
         "query": "Latest developments in Agentic AI"
     })
 
-    mock_chain.assert_called_once()
+    mock_chain.invoke.assert_called_once()
 
     assert isinstance(result, str)
     assert result == "Agentic AI research report"
 
 
-@patch("agents.research_agent.search_tool.invoke")
+@patch("agents.research_agent.search_tool")
 def test_research_agent_search_failure(mock_search):
 
-    mock_search.side_effect = Exception(
+    mock_search.invoke.side_effect = Exception(
         "Tavily connection failed"
     )
 
